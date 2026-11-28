@@ -15,13 +15,13 @@ The React client includes:
 - Accessible forms, dialogs, controls, and reduced-motion support
 - Automated validation, session, and component tests
 
-## AI backend foundation
+## AI health companion
 
 The backend now includes a secure, mock-first foundation for future AI health companion features. It provides provider abstraction, deterministic safety precedence, authenticated user-scoped context, optional conversation persistence, AI-only rate limits, durable daily quotas, normalized responses, and a non-calling OpenAI placeholder.
 
-The Phase 2 AI Health Chat backend adds authenticated conversation lifecycle APIs, paginated history, relevance-aware glucose context, bounded versioned prompts, safe retry deduplication, and atomic message persistence. No paid AI service or API key is required. Real external-provider calls remain intentionally unavailable.
+The completed mock-first AI experience includes persistent Health Chat, deterministic Glucose Analyzer statistics, explanations of existing reports, general Nutrition Guide education, and a supportive Lifestyle Coach. The responsive client exposes each feature with explicit simulated-provider and safety notices. No paid AI service or API key is required, and real external-provider calls remain intentionally unavailable.
 
-See [AI foundation architecture and safety limitations](Sweety-Server/docs/AI_FOUNDATION.md) and [AI Health Chat documentation](Sweety-Server/docs/AI_HEALTH_CHAT.md).
+See [complete AI companion documentation](Sweety-Server/docs/AI_COMPANION.md), [AI foundation architecture](Sweety-Server/docs/AI_FOUNDATION.md), [AI Health Chat documentation](Sweety-Server/docs/AI_HEALTH_CHAT.md), and the [public deployment checklist](Sweety-Server/docs/DEPLOYMENT_CHECKLIST.md).
 
 ## Backend status
 
@@ -272,7 +272,7 @@ npm run db:migrate
 npm test
 ```
 
-The current backend suite contains 72 passing tests. It covers authentication, revocation, readings, reports, API boundaries, AI provider failures and timeouts, chat lifecycle and pagination, retry idempotency, prompt construction, context relevance and isolation, safety precedence, persistence, and AI usage controls.
+The current backend suite contains 90 passing tests. It covers authentication, revocation, readings, reports, API boundaries, all AI feature APIs, provider failures and timeouts, chat lifecycle and pagination, retry idempotency, deterministic analytics, context relevance and isolation, safety precedence, persistence, and AI usage controls.
 
 Tests use a reduced bcrypt work factor through their test environment setup. Production retains the configured value.
 

@@ -12,6 +12,12 @@ The Sweety client is a responsive React and TypeScript health dashboard built wi
 - Recharts, Lucide React, and Sonner
 - Vitest and Testing Library
 
+## AI companion UI
+
+Protected, lazy-loaded routes provide persistent Health Chat, a real-data Glucose Analyzer, Nutrition Guide, and Lifestyle Coach. The existing Reports page can request an explanation of its verified backend report without replacing the original statistics. Shared components provide safety notices, simulated-provider badges, loading/error/empty states, and normalized response display.
+
+All AI calls use `src/api/ai.ts` and the normal authenticated Axios client. Charts render only API-returned data. No provider key or prompt is stored in the frontend, and every mock response is visibly labeled **Simulated AI**. See the [complete AI documentation](../Sweety-Server/docs/AI_COMPANION.md).
+
 ## Setup
 
 The backend must be available before testing authenticated features.
