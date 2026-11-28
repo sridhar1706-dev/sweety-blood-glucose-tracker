@@ -3,6 +3,7 @@ const { after, beforeEach, test } = require('node:test');
 
 process.env.NODE_ENV = 'test';
 process.env.BCRYPT_ROUNDS = '4';
+process.env.JWT_SECRET = 'test-only-jwt-secret-at-least-32-bytes';
 
 const bcrypt = require('bcrypt');
 const request = require('supertest');

@@ -12,4 +12,16 @@ const register = async (req, res, next) => {
   }
 };
 
-module.exports = { register };
+const login = async (req, res, next) => {
+  try {
+    const authentication = await authService.loginUser(req.validatedBody);
+
+    res.status(200).json({
+      data: authentication,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { login, register };
