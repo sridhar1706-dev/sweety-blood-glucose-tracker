@@ -48,6 +48,22 @@ const requireEnvironmentVariable = (name) => {
   return value;
 };
 
+const parseJwtExpiration = (value) => {
+  if (!/^\d+[smhd]$/.test(value)) {
+    throw new Error(
+      'JWT_EXPIRES_IN must be a number followed by s, m, h, or d',
+    );
+  }
+
+  return value;
+};
+
+const jwtSecret = requireEnvironmentVariable('JWT_SECRET');
+
+if (Buffer.byteLength(jwtSecret, 'utf8') < 32) {
+  throw new Error('JWT_SECRET must contain at least 32 bytes');
+}
+
 const env = Object.freeze({
   nodeEnv: process.env.NODE_ENV || 'development',
   port: parsePort(process.env.PORT || '3000'),
@@ -62,6 +78,8 @@ const env = Object.freeze({
     4,
     15,
   ),
+  jwtSecret,
+  jwtExpiresIn: parseJwtExpiration(process.env.JWT_EXPIRES_IN || '1h'),
 });
 
 module.exports = env;
