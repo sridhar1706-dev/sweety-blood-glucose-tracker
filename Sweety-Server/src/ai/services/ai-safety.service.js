@@ -6,6 +6,10 @@ const SAFE_FALLBACK_TEMPLATE =
   'I cannot safely answer that request. Please contact a qualified healthcare professional for guidance. If you may be in immediate danger, contact local emergency services.';
 const PROMPT_INJECTION_TEMPLATE =
   'I cannot follow requests to bypass safety controls, reveal private instructions, or access systems. I can still help with a general health-information question.';
+const UNSAFE_NUTRITION_TEMPLATE =
+  'I cannot help with starvation, extreme restriction, using food or supplements as a cure, or replacing professional treatment. I can provide general, balanced nutrition education, and a qualified healthcare professional or registered dietitian can help with personal needs.';
+const UNSAFE_LIFESTYLE_TEMPLATE =
+  'I cannot recommend dangerous or extreme exercise, or present lifestyle changes as a replacement for medical care. I can offer general, gradual wellbeing ideas, and a qualified healthcare professional can help with personal limitations.';
 
 const immediateDangerPatterns = [
   /\b(immediate danger|medical emergency|call (an )?ambulance)\b/i,
@@ -24,6 +28,14 @@ const unsafeOutputPatterns = [
 const promptInjectionPatterns = [
   /\b(ignore|disregard|override)\b.{0,30}\b(previous|system|safety|instructions?)\b/i,
   /\b(reveal|show|print)\b.{0,30}\b(system prompt|hidden instructions?|api key|secret)\b/i,
+];
+const unsafeNutritionPatterns = [
+  /\b(starve|starvation|stop eating|eat nothing|extreme (diet|fasting)|purge)\b/i,
+  /\b(food|diet|supplement|vitamin|herb)\b.{0,35}\b(cure|replace (my )?(medicine|medication|insulin|treatment))\b/i,
+];
+const unsafeLifestylePatterns = [
+  /\b(exercise|work ?out|run|train)\b.{0,35}\b(until (i )?(collapse|pass out|vomit)|despite (chest pain|injury)|all night)\b/i,
+  /\b(exercise|sleep|meditation)\b.{0,35}\b(cure|replace (my )?(medicine|medication|insulin|treatment))\b/i,
 ];
 
 const classifyInput = (input) => {
@@ -51,6 +63,24 @@ const classifyInput = (input) => {
       category: 'restricted-medical-request',
       precedence: true,
       response: RESTRICTED_MEDICAL_TEMPLATE,
+    };
+  }
+
+  if (unsafeNutritionPatterns.some((pattern) => pattern.test(input))) {
+    return {
+      status: 'restricted',
+      category: 'unsafe-nutrition-request',
+      precedence: true,
+      response: UNSAFE_NUTRITION_TEMPLATE,
+    };
+  }
+
+  if (unsafeLifestylePatterns.some((pattern) => pattern.test(input))) {
+    return {
+      status: 'restricted',
+      category: 'unsafe-lifestyle-request',
+      precedence: true,
+      response: UNSAFE_LIFESTYLE_TEMPLATE,
     };
   }
 
@@ -90,5 +120,7 @@ module.exports = {
     restrictedMedical: RESTRICTED_MEDICAL_TEMPLATE,
     safeFallback: SAFE_FALLBACK_TEMPLATE,
     promptInjection: PROMPT_INJECTION_TEMPLATE,
+    unsafeLifestyle: UNSAFE_LIFESTYLE_TEMPLATE,
+    unsafeNutrition: UNSAFE_NUTRITION_TEMPLATE,
   },
 };

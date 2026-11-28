@@ -16,7 +16,7 @@ class MockAiProvider extends AiProvider {
     this.delayMs = delayMs;
   }
 
-  async generate({ feature, context, messages = [], signal }) {
+  async generate({ feature, input, context, messages = [], signal }) {
     if (this.delayMs > 0) {
       await new Promise((resolve, reject) => {
         const timer = setTimeout(resolve, this.delayMs);
@@ -83,6 +83,23 @@ class MockAiProvider extends AiProvider {
       return {
         content: `Simulated ${context.reportType} report summary based only on verified backend totals: ${summary.total} reading${summary.total === 1 ? '' : 's'}, average ${summary.average} mg/dL, lowest ${summary.lowest} mg/dL, and highest ${summary.highest} mg/dL. This factual summary does not diagnose a condition or recommend treatment.`,
         model: 'deterministic-mock-report-v1',
+      };
+    }
+
+    if (feature === 'nutrition-guide') {
+      return {
+        content: `Simulated nutrition education response to: “${input}” General balanced-meal ideas can include varied vegetables, fibre-rich carbohydrate sources, protein foods, and water, while individual needs differ. Food is not presented here as a cure or replacement for medical care. This mock response is educational, not medical advice or a personal meal plan.`,
+        model: 'deterministic-mock-nutrition-v1',
+      };
+    }
+
+    if (feature === 'lifestyle-coach') {
+      const contextNote = context?.personalDataUsed
+        ? `The authorized tracking summary contains ${context.summary?.count || 0} recent reading${context.summary?.count === 1 ? '' : 's'}; no cause is inferred from them.`
+        : 'No personal glucose data was used for this general question.';
+      return {
+        content: `Simulated supportive lifestyle response to: “${input}” ${contextNote} Small, gradual routines around sleep, movement, stress management, and consistent tracking may be easier to sustain than extreme changes. This is general education, not medical advice or treatment.`,
+        model: 'deterministic-mock-lifestyle-v1',
       };
     }
 

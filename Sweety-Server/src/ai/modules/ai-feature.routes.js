@@ -4,6 +4,7 @@ const validate = require('../../middleware/validate');
 const controller = require('./ai-feature.controller');
 const {
   analyzerQuerySchema,
+  educationQuestionSchema,
   reportSummaryQuerySchema,
 } = require('./ai-feature.validation');
 
@@ -15,6 +16,18 @@ const createAiFeatureRouter = ({ rateLimit }) => {
     rateLimit,
     validate(analyzerQuerySchema, 'query'),
     controller.analyzeGlucose,
+  );
+  router.post(
+    '/nutrition',
+    rateLimit,
+    validate(educationQuestionSchema),
+    controller.answerNutritionQuestion,
+  );
+  router.post(
+    '/lifestyle',
+    rateLimit,
+    validate(educationQuestionSchema),
+    controller.answerLifestyleQuestion,
   );
   router.get(
     '/report-summary',
