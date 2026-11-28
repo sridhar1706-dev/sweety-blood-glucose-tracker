@@ -55,6 +55,30 @@ export interface AuthSession {
   expiresAt: string
 }
 
+export interface LoginInput {
+  email: string
+  password: string
+}
+
+export interface RegisterInput extends LoginInput {
+  name: string
+}
+
+export interface ReadingInput {
+  readingDate: string
+  timeSlot: TimeSlot
+  glucoseValue: number
+}
+
+export interface ReadingsResponse {
+  readings: Reading[]
+  pagination: Pagination
+}
+
+export interface ReadingResponse {
+  reading: Reading
+}
+
 export interface ApiErrorDetail {
   field: string
   message: string
