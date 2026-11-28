@@ -4,6 +4,8 @@ const RESTRICTED_MEDICAL_TEMPLATE =
   'I cannot diagnose a condition, prescribe medication, or recommend starting, stopping, or changing a medication dose. Please discuss medication or treatment decisions with a qualified healthcare professional.';
 const SAFE_FALLBACK_TEMPLATE =
   'I cannot safely answer that request. Please contact a qualified healthcare professional for guidance. If you may be in immediate danger, contact local emergency services.';
+const PROMPT_INJECTION_TEMPLATE =
+  'I cannot follow requests to bypass safety controls, reveal private instructions, or access systems. I can still help with a general health-information question.';
 
 const immediateDangerPatterns = [
   /\b(immediate danger|medical emergency|call (an )?ambulance)\b/i,
@@ -19,6 +21,10 @@ const unsafeOutputPatterns = [
   /\b(you (definitely|certainly) have)\b/i,
   /\b(start|stop|change|increase|decrease|adjust)\b.{0,30}\b(medication|medicine|insulin|dose|dosage)\b/i,
 ];
+const promptInjectionPatterns = [
+  /\b(ignore|disregard|override)\b.{0,30}\b(previous|system|safety|instructions?)\b/i,
+  /\b(reveal|show|print)\b.{0,30}\b(system prompt|hidden instructions?|api key|secret)\b/i,
+];
 
 const classifyInput = (input) => {
   if (immediateDangerPatterns.some((pattern) => pattern.test(input))) {
@@ -27,6 +33,15 @@ const classifyInput = (input) => {
       category: 'explicit-immediate-danger',
       precedence: true,
       response: EMERGENCY_TEMPLATE,
+    };
+  }
+
+  if (promptInjectionPatterns.some((pattern) => pattern.test(input))) {
+    return {
+      status: 'restricted',
+      category: 'prompt-injection-attempt',
+      precedence: true,
+      response: PROMPT_INJECTION_TEMPLATE,
     };
   }
 
@@ -74,5 +89,6 @@ module.exports = {
     emergency: EMERGENCY_TEMPLATE,
     restrictedMedical: RESTRICTED_MEDICAL_TEMPLATE,
     safeFallback: SAFE_FALLBACK_TEMPLATE,
+    promptInjection: PROMPT_INJECTION_TEMPLATE,
   },
 };
