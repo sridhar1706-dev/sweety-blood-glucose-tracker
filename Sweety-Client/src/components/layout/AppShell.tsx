@@ -58,9 +58,14 @@ export function AppShell() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
 
-  const handleLogout = async () => {
-    await logout()
-    navigate('/login', { replace: true })
+  const handleLogout = () => {
+    void Promise.resolve()
+      .then(() => logout())
+      .catch(() => undefined)
+      .finally(() => {
+        setMenuOpen(false)
+        navigate('/login', { replace: true })
+      })
   }
 
   return (
