@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   useCallback,
   useEffect,
+  useState,
   type ReactNode,
 } from 'react'
 import { authApi } from '../api/auth'
@@ -11,11 +12,11 @@ import { AuthContext } from './auth-context'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
-  const hasSession = Boolean(session.getToken())
+  const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(session.getToken()))
   const userQuery = useQuery({
     queryKey: ['auth', 'me'],
     queryFn: authApi.me,
-    enabled: hasSession,
+    enabled: isAuthenticated,
     retry: false,
     staleTime: 5 * 60 * 1000,
   })
@@ -25,11 +26,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     onSuccess: ({ token, expiresAt, user }) => {
       session.save(token, expiresAt)
       queryClient.setQueryData(['auth', 'me'], user)
+      setIsAuthenticated(true)
     },
   })
 
   const clearAuth = useCallback(() => {
     session.clear()
+    setIsAuthenticated(false)
     queryClient.removeQueries({ queryKey: ['auth'] })
   }, [queryClient])
 
@@ -44,19 +47,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const logout = async () => {
+    const token = session.getToken()
+    clearAuth()
+    queryClient.clear()
+
     try {
-      if (session.getToken()) await authApi.logout()
-    } finally {
-      clearAuth()
-      queryClient.clear()
+      if (token) await authApi.logout(token)
+    } catch {
+      // The local session is already cleared; remote revocation can fail safely.
     }
   }
 
   return (
     <AuthContext.Provider
       value={{
-        user: userQuery.data ?? null,
-        isLoading: hasSession && userQuery.isLoading,
+        user: isAuthenticated ? userQuery.data ?? null : null,
+        isLoading: isAuthenticated && userQuery.isLoading,
         login,
         logout,
       }}

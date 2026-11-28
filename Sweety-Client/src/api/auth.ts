@@ -20,7 +20,11 @@ export const authApi = {
     const { data } = await apiClient.get<ApiResponse<{ user: User }>>('/auth/me')
     return data.data.user
   },
-  async logout() {
-    await apiClient.post('/auth/logout')
+  async logout(token?: string) {
+    await apiClient.post(
+      '/auth/logout',
+      undefined,
+      token ? { headers: { Authorization: `Bearer ${token}` } } : undefined,
+    )
   },
 }
