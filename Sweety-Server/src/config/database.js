@@ -1,6 +1,9 @@
-const { Pool } = require('pg');
+const { Pool, types } = require('pg');
 
 const env = require('./env');
+
+// PostgreSQL DATE values represent calendar dates and should stay timezone-free.
+types.setTypeParser(1082, (value) => value);
 
 const pool = new Pool({
   connectionString: env.databaseUrl,
