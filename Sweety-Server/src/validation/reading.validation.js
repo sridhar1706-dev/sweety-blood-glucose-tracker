@@ -28,4 +28,38 @@ const createReadingSchema = z
   })
   .strict();
 
-module.exports = { createReadingSchema, TIME_SLOTS };
+const listReadingsSchema = z
+  .object({
+    date: z
+      .string()
+      .refine(
+        isValidIsoDate,
+        'Date must be a valid date in YYYY-MM-DD format',
+      )
+      .optional(),
+    page: z.coerce
+      .number()
+      .int('Page must be a whole number')
+      .min(1, 'Page must be at least 1')
+      .default(1),
+    limit: z.coerce
+      .number()
+      .int('Limit must be a whole number')
+      .min(1, 'Limit must be at least 1')
+      .max(100, 'Limit must be at most 100')
+      .default(20),
+  })
+  .strict();
+
+const readingIdSchema = z
+  .object({
+    id: z.string().regex(/^[1-9]\d*$/, 'Reading ID must be a positive integer'),
+  })
+  .strict();
+
+module.exports = {
+  createReadingSchema,
+  listReadingsSchema,
+  readingIdSchema,
+  TIME_SLOTS,
+};

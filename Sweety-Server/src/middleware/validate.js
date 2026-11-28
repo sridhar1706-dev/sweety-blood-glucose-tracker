@@ -1,11 +1,17 @@
 const AppError = require('../utils/app-error');
 
-const validate = (schema) => (req, _res, next) => {
-  const result = schema.safeParse(req.body);
+const validatedProperties = {
+  body: 'validatedBody',
+  params: 'validatedParams',
+  query: 'validatedQuery',
+};
+
+const validate = (schema, source = 'body') => (req, _res, next) => {
+  const result = schema.safeParse(req[source]);
 
   if (!result.success) {
     const details = result.error.issues.map((issue) => ({
-      field: issue.path.join('.') || 'body',
+      field: issue.path.join('.') || source,
       message: issue.message,
     }));
 
@@ -19,7 +25,7 @@ const validate = (schema) => (req, _res, next) => {
     );
   }
 
-  req.validatedBody = result.data;
+  req[validatedProperties[source]] = result.data;
   return next();
 };
 

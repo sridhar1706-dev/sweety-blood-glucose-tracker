@@ -44,4 +44,76 @@ const createReading = async ({ userId, readingDate, timeSlot, glucoseValue }) =>
   }
 };
 
-module.exports = { createReading };
+const listReadings = async ({ userId, date, page, limit }) => {
+  const filters = ['user_id = $1'];
+  const filterValues = [userId];
+
+  if (date) {
+    filterValues.push(date);
+    filters.push(`reading_date = $${filterValues.length}`);
+  }
+
+  const whereClause = filters.join(' AND ');
+  const offset = (page - 1) * limit;
+  const countQuery = `SELECT count(*) FROM readings WHERE ${whereClause}`;
+  const listValues = [...filterValues, limit, offset];
+  const readingsQuery = `
+    SELECT
+      id,
+      reading_date,
+      time_slot,
+      glucose_value,
+      created_at,
+      updated_at
+    FROM readings
+    WHERE ${whereClause}
+    ORDER BY
+      reading_date DESC,
+      CASE time_slot
+        WHEN 'Morning (fasting)' THEN 1
+        WHEN 'After breakfast' THEN 2
+        WHEN 'After lunch' THEN 3
+        WHEN 'After dinner' THEN 4
+      END ASC
+    LIMIT $${filterValues.length + 1}
+    OFFSET $${filterValues.length + 2}`;
+
+  const [countResult, readingsResult] = await Promise.all([
+    pool.query(countQuery, filterValues),
+    pool.query(readingsQuery, listValues),
+  ]);
+  const total = Number(countResult.rows[0].count);
+
+  return {
+    readings: readingsResult.rows,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
+};
+
+const getReadingById = async ({ userId, readingId }) => {
+  const result = await pool.query(
+    `SELECT
+       id,
+       reading_date,
+       time_slot,
+       glucose_value,
+       created_at,
+       updated_at
+     FROM readings
+     WHERE id = $1 AND user_id = $2`,
+    [readingId, userId],
+  );
+
+  if (result.rowCount === 0) {
+    throw new AppError(404, 'READING_NOT_FOUND', 'Reading was not found');
+  }
+
+  return result.rows[0];
+};
+
+module.exports = { createReading, getReadingById, listReadings };

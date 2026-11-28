@@ -15,4 +15,30 @@ const create = async (req, res, next) => {
   }
 };
 
-module.exports = { create };
+const list = async (req, res, next) => {
+  try {
+    const result = await readingService.listReadings({
+      userId: req.auth.user.id,
+      ...req.validatedQuery,
+    });
+
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getById = async (req, res, next) => {
+  try {
+    const reading = await readingService.getReadingById({
+      userId: req.auth.user.id,
+      readingId: req.validatedParams.id,
+    });
+
+    res.status(200).json({ data: { reading } });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { create, getById, list };
