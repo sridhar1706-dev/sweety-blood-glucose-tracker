@@ -21,12 +21,31 @@ const parseCorsOrigins = (value) =>
     .map((origin) => origin.trim())
     .filter(Boolean);
 
+const parseBoolean = (name, value) => {
+  if (value === 'true') return true;
+  if (value === 'false') return false;
+
+  throw new Error(`${name} must be either true or false`);
+};
+
+const requireEnvironmentVariable = (name) => {
+  const value = process.env[name]?.trim();
+
+  if (!value) {
+    throw new Error(`${name} is required`);
+  }
+
+  return value;
+};
+
 const env = Object.freeze({
   nodeEnv: process.env.NODE_ENV || 'development',
   port: parsePort(process.env.PORT || '3000'),
   corsOrigins: parseCorsOrigins(
     process.env.CORS_ORIGIN || 'http://localhost:5173',
   ),
+  databaseUrl: requireEnvironmentVariable('DATABASE_URL'),
+  databaseSsl: parseBoolean('DB_SSL', process.env.DB_SSL || 'false'),
 });
 
 module.exports = env;
