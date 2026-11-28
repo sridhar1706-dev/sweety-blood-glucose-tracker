@@ -19,7 +19,9 @@ The React client includes:
 
 The backend now includes a secure, mock-first foundation for future AI health companion features. It provides provider abstraction, deterministic safety precedence, authenticated user-scoped context, optional conversation persistence, AI-only rate limits, durable daily quotas, normalized responses, and a non-calling OpenAI placeholder.
 
-No paid AI service or API key is required. Full AI feature behavior and real external-provider calls are intentionally not implemented. See [AI foundation architecture and safety limitations](Sweety-Server/docs/AI_FOUNDATION.md).
+The Phase 2 AI Health Chat backend adds authenticated conversation lifecycle APIs, paginated history, relevance-aware glucose context, bounded versioned prompts, safe retry deduplication, and atomic message persistence. No paid AI service or API key is required. Real external-provider calls remain intentionally unavailable.
+
+See [AI foundation architecture and safety limitations](Sweety-Server/docs/AI_FOUNDATION.md) and [AI Health Chat documentation](Sweety-Server/docs/AI_HEALTH_CHAT.md).
 
 ## Backend status
 
@@ -270,7 +272,7 @@ npm run db:migrate
 npm test
 ```
 
-The current backend suite contains 55 passing tests. It covers authentication, revocation, authorization, reading rules, user isolation, reports, API boundaries, AI provider failures and timeouts, AI safety precedence, context and conversation isolation, persistence, and AI usage controls.
+The current backend suite contains 72 passing tests. It covers authentication, revocation, readings, reports, API boundaries, AI provider failures and timeouts, chat lifecycle and pagination, retry idempotency, prompt construction, context relevance and isolation, safety precedence, persistence, and AI usage controls.
 
 Tests use a reduced bcrypt work factor through their test environment setup. Production retains the configured value.
 

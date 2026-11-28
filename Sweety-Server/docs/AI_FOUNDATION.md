@@ -2,7 +2,7 @@
 
 ## Scope and status
 
-This release provides shared backend infrastructure for future Sweety AI features. It does not provide clinically validated analysis, diagnosis, treatment, complete AI chat, or real OpenAI integration.
+This release provides shared backend infrastructure for future Sweety AI features. The Phase 2 health-chat backend now uses this foundation, while other AI features and real OpenAI integration remain unimplemented. See [AI Health Chat Backend](AI_HEALTH_CHAT.md).
 
 Sweety is not a medical device and has not been clinically validated. AI responses are informational and do not replace professional medical care. No HIPAA, GDPR, regulatory, or clinical-compliance claim is made.
 
@@ -58,6 +58,8 @@ All endpoints except AI health require the existing Bearer JWT.
 | `GET` | `/api/ai/conversations` | List the authenticated user's conversations |
 | `GET` | `/api/ai/conversations/:id` | Retrieve one owned conversation and its messages |
 | `DELETE` | `/api/ai/conversations/:id` | Delete an owned conversation and cascade its messages |
+
+Health-chat endpoints live under `/api/ai/chat` and are documented separately in [AI_HEALTH_CHAT.md](AI_HEALTH_CHAT.md).
 
 Example conversation:
 
