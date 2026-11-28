@@ -78,4 +78,24 @@ const loginUser = async ({ email, password }) => {
   };
 };
 
-module.exports = { loginUser, registerUser };
+const logoutUser = async ({ sessionId, userId }) => {
+  const result = await pool.query(
+    `UPDATE auth_sessions
+     SET revoked_at = CURRENT_TIMESTAMP
+     WHERE id = $1
+       AND user_id = $2
+       AND revoked_at IS NULL
+     RETURNING id`,
+    [sessionId, userId],
+  );
+
+  if (result.rowCount !== 1) {
+    throw new AppError(
+      401,
+      'INVALID_TOKEN',
+      'Authentication token is invalid, expired, or revoked',
+    );
+  }
+};
+
+module.exports = { loginUser, logoutUser, registerUser };

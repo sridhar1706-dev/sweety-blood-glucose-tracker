@@ -28,9 +28,17 @@ const createAccessToken = (userId) => {
   };
 };
 
+const verifyAccessToken = (token) =>
+  jwt.verify(token, env.jwtSecret, {
+    algorithms: ['HS256'],
+    audience: TOKEN_AUDIENCE,
+    issuer: TOKEN_ISSUER,
+  });
+
 module.exports = {
   TOKEN_AUDIENCE,
   TOKEN_ISSUER,
   createAccessToken,
   hashTokenId,
+  verifyAccessToken,
 };

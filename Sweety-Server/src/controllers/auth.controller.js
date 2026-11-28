@@ -24,4 +24,23 @@ const login = async (req, res, next) => {
   }
 };
 
-module.exports = { login, register };
+const logout = async (req, res, next) => {
+  try {
+    await authService.logoutUser({
+      sessionId: req.auth.sessionId,
+      userId: req.auth.user.id,
+    });
+
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+};
+
+const me = (req, res) => {
+  res.status(200).json({
+    data: { user: req.auth.user },
+  });
+};
+
+module.exports = { login, logout, me, register };
