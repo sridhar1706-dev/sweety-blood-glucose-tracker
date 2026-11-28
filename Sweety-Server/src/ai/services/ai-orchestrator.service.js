@@ -50,6 +50,11 @@ const createAiOrchestrator = ({
     conversationId,
     dateFrom,
     dateTo,
+    history = [],
+    instructions,
+    contextOverride,
+    clientMessageId,
+    promptVersion,
   }) => {
     if (
       typeof input !== 'string' ||
@@ -94,20 +99,24 @@ const createAiOrchestrator = ({
       let safetyCategory = inputSafety.category;
       let model = null;
       let contextRecordCount = 0;
+      let persistedExchange = null;
 
       if (inputSafety.precedence) {
         content = inputSafety.response;
       } else {
-        const authorizedContext = await context.getUserContext({
-          userId,
-          dateFrom,
-          dateTo,
-        });
-        contextRecordCount = authorizedContext.readings.length;
+        const authorizedContext = contextOverride === undefined
+          ? await context.getUserContext({ userId, dateFrom, dateTo })
+          : contextOverride;
+        contextRecordCount = authorizedContext.readingCount
+          ?? authorizedContext.readings?.length
+          ?? 0;
         const providerResponse = await callProvider({
           feature,
           input,
           context: authorizedContext,
+          history,
+          messages: history,
+          instructions,
         });
         const outputSafety = safety.inspectOutput(providerResponse.content);
 
@@ -118,7 +127,7 @@ const createAiOrchestrator = ({
       }
 
       if (conversationId) {
-        await conversations.addExchange({
+        persistedExchange = await conversations.addExchange({
           userId,
           conversationId,
           userContent: input,
@@ -126,7 +135,15 @@ const createAiOrchestrator = ({
           provider: provider.id,
           isMock: provider.isMock,
           safetyStatus,
+          requestId: clientMessageId,
+          promptVersion,
         });
+
+        if (persistedExchange.replayed) {
+          content = persistedExchange.assistantMessage.content;
+          safetyStatus = persistedExchange.assistantMessage.safety_status;
+          safetyCategory = 'stored-response';
+        }
       }
 
       const outcome = inputSafety.precedence ? 'blocked' : 'completed';
@@ -152,7 +169,14 @@ const createAiOrchestrator = ({
           model,
           contextRecordCount,
           persisted: Boolean(conversationId),
+          replayed: Boolean(persistedExchange?.replayed),
         },
+        messages: persistedExchange
+          ? {
+              user: persistedExchange.userMessage,
+              assistant: persistedExchange.assistantMessage,
+            }
+          : null,
       };
     } catch (error) {
       const timedOut = error.code === 'AI_PROVIDER_TIMEOUT';

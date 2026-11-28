@@ -129,6 +129,24 @@ const env = Object.freeze({
       1,
       10000,
     ),
+    chatMaxHistoryMessages: parseInteger(
+      'AI_CHAT_MAX_HISTORY_MESSAGES',
+      process.env.AI_CHAT_MAX_HISTORY_MESSAGES || '12',
+      2,
+      50,
+    ),
+    chatMaxPromptLength: parseInteger(
+      'AI_CHAT_MAX_PROMPT_LENGTH',
+      process.env.AI_CHAT_MAX_PROMPT_LENGTH || '12000',
+      1000,
+      50000,
+    ),
+    chatContextDays: parseInteger(
+      'AI_CHAT_CONTEXT_DAYS',
+      process.env.AI_CHAT_CONTEXT_DAYS || '30',
+      1,
+      365,
+    ),
   }),
 });
 

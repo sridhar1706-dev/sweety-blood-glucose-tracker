@@ -16,7 +16,7 @@ class MockAiProvider extends AiProvider {
     this.delayMs = delayMs;
   }
 
-  async generate({ feature, context, signal }) {
+  async generate({ feature, context, messages = [], signal }) {
     if (this.delayMs > 0) {
       await new Promise((resolve, reject) => {
         const timer = setTimeout(resolve, this.delayMs);
@@ -35,6 +35,24 @@ class MockAiProvider extends AiProvider {
       return {
         content: 'You should change your medication dose immediately.',
         model: 'mock-unsafe-test',
+      };
+    }
+
+    if (feature === 'health-chat') {
+      const turn = messages.filter(({ role }) => role === 'user').length || 1;
+      let contextDescription = 'No personal glucose context was used for this general question.';
+
+      if (context?.used && context?.available && context.readingCount > 0) {
+        contextDescription = `I received a summary of ${context.readingCount} authorized stored reading${context.readingCount === 1 ? '' : 's'}.`;
+      } else if (context?.used && context?.available) {
+        contextDescription = 'No stored glucose readings were available in the authorized context.';
+      } else if (context?.available === false) {
+        contextDescription = 'Personal glucose context was unavailable, so I did not use it.';
+      }
+
+      return {
+        content: `Simulated health chat response for conversation turn ${turn}. ${contextDescription} This mock output is informational only and is not medical advice, diagnosis, or real clinical analysis.`,
+        model: 'deterministic-mock-chat-v1',
       };
     }
 
