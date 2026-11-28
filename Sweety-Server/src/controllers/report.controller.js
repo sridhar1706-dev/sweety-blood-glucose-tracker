@@ -26,4 +26,17 @@ const monthToDate = async (req, res, next) => {
   }
 };
 
-module.exports = { daily, monthToDate };
+const monthly = async (req, res, next) => {
+  try {
+    const report = await reportService.getMonthlyReport({
+      userId: req.auth.user.id,
+      date: req.validatedQuery.date,
+    });
+
+    res.status(200).json({ data: report });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { daily, monthly, monthToDate };

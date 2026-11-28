@@ -13,4 +13,16 @@ const isValidIsoDate = (value) => {
   );
 };
 
-module.exports = { isValidIsoDate };
+const toIsoDate = (date) => date.toISOString().slice(0, 10);
+
+const getPreviousMonthPeriod = (value) => {
+  const year = Number(value.slice(0, 4));
+  const month = Number(value.slice(5, 7));
+
+  return {
+    startDate: toIsoDate(new Date(Date.UTC(year, month - 2, 1))),
+    endDate: toIsoDate(new Date(Date.UTC(year, month - 1, 0))),
+  };
+};
+
+module.exports = { getPreviousMonthPeriod, isValidIsoDate };

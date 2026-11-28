@@ -1,4 +1,5 @@
 const { pool } = require('../config/database');
+const { getPreviousMonthPeriod } = require('../utils/date');
 
 const getSummaryForPeriod = async ({ userId, startDate, endDate }) => {
   const result = await pool.query(
@@ -66,4 +67,19 @@ const getMonthToDateReport = async ({ userId, date }) => {
   };
 };
 
-module.exports = { getDailyReport, getMonthToDateReport };
+const getMonthlyReport = async ({ userId, date }) => {
+  const period = getPreviousMonthPeriod(date);
+  const summary = await getSummaryForPeriod({
+    userId,
+    startDate: period.startDate,
+    endDate: period.endDate,
+  });
+
+  return { period, summary };
+};
+
+module.exports = {
+  getDailyReport,
+  getMonthlyReport,
+  getMonthToDateReport,
+};
