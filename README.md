@@ -1,6 +1,19 @@
 # Sweety – Blood Glucose Tracker
 
-Sweety is a full-stack blood glucose tracking assignment. Phase 1 provides a secure REST API for account authentication, glucose reading management, and daily and monthly health reports. Frontend development is intentionally deferred until the backend API is complete and verified.
+Sweety is a full-stack blood glucose tracking application with a secure REST API and a responsive React health dashboard. Users can authenticate, manage daily readings, review history, and explore daily, month-to-date, and previous-month reports.
+
+## Frontend status
+
+The React client includes:
+
+- Responsive desktop sidebar and mobile navigation
+- Registration, login, logout, route protection, and session restoration
+- Daily summary cards and a time-slot glucose chart
+- Reading creation, editing, deletion, filtering, and backend pagination
+- Daily, month-to-date, and previous-month report views
+- Loading, validation, API error, and honest empty states
+- Accessible forms, dialogs, controls, and reduced-motion support
+- Automated validation, session, and component tests
 
 ## Backend status
 
@@ -61,6 +74,18 @@ Responsibilities are separated as follows:
 ```text
 sweety-blood-glucose-tracker/
 ├── README.md
+├── Sweety-Client/
+│   ├── src/
+│   │   ├── api/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── hooks/
+│   │   ├── pages/
+│   │   ├── routes/
+│   │   ├── types/
+│   │   └── validation/
+│   ├── .env.example
+│   └── package.json
 └── Sweety-Server/
     ├── .env.example
     ├── package.json
@@ -80,6 +105,28 @@ sweety-blood-glucose-tracker/
     │   ├── app.js
     │   └── server.js
     └── tests/
+```
+
+## Frontend setup
+
+Start the backend first, then open a second terminal:
+
+```bash
+cd Sweety-Client
+cp .env.example .env
+npm install
+npm run dev
+```
+
+On Windows PowerShell, use `Copy-Item .env.example .env`. The client opens at `http://localhost:5173` and connects to `http://localhost:3000/api` by default. Set `VITE_API_BASE_URL` in the frontend `.env` when the API uses another address.
+
+Frontend verification commands:
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
 ```
 
 ## PostgreSQL schema
@@ -229,7 +276,7 @@ Successful responses use a top-level `data` property.
 {
   "data": {
     "user": {
-      "id": "1",
+      "id": 1,
       "name": "Demo User",
       "email": "demo@example.com"
     }
