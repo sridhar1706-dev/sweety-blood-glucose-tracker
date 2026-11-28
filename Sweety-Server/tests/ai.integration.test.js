@@ -57,6 +57,15 @@ test('AI health is public while user-specific endpoints require authentication',
   });
   assert.equal(capabilities.status, 401);
   assert.equal(respond.status, 401);
+
+  const account = await createAccount('capabilities@example.com');
+  const authorized = await request(app)
+    .get('/api/ai/capabilities')
+    .set(authorization(account.token));
+  assert.equal(authorized.status, 200);
+  assert.equal(authorized.body.data.provider, 'mock');
+  assert.equal(authorized.body.data.simulated, true);
+  assert.equal(JSON.stringify(authorized.body).includes('API_KEY'), false);
 });
 
 test('conversation persistence enforces ownership and cascades message deletion', async () => {

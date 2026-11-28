@@ -7,10 +7,19 @@ const createAiRateLimiter = ({
   now = Date.now,
 } = {}) => {
   const buckets = new Map();
+  let lastCleanup = 0;
 
   return (req, res, next) => {
     const key = String(req.auth.user.id);
     const currentTime = now();
+
+    if (currentTime - lastCleanup >= windowMs) {
+      for (const [bucketKey, bucketValue] of buckets.entries()) {
+        if (currentTime >= bucketValue.resetAt) buckets.delete(bucketKey);
+      }
+      lastCleanup = currentTime;
+    }
+
     const existing = buckets.get(key);
     const bucket = !existing || currentTime >= existing.resetAt
       ? { count: 0, resetAt: currentTime + windowMs }
