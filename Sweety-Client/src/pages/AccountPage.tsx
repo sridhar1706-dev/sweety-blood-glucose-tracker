@@ -1,0 +1,9 @@
+import { CalendarDays, Mail, UserRound } from 'lucide-react'
+import { Card } from '../components/ui/Card'
+import { useAuth } from '../hooks/useAuth'
+import { formatDate } from '../lib/date'
+
+export function AccountPage() {
+  const { user } = useAuth()
+  return <div><p className="text-sm font-bold text-forest-700">Account</p><h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Your profile</h1><p className="mt-2 text-sm text-slate-500">The details connected to your private Sweety account.</p><Card className="mt-8 max-w-2xl p-6 sm:p-8"><div className="flex items-center gap-4"><span className="grid size-16 place-items-center rounded-2xl bg-forest-100 text-2xl font-bold text-forest-800">{user?.name.charAt(0).toUpperCase()}</span><div><h2 className="text-xl font-bold text-slate-950">{user?.name}</h2><p className="text-sm text-slate-500">Sweety member</p></div></div><dl className="mt-8 divide-y divide-slate-100"><div className="flex items-center gap-4 py-4"><UserRound className="size-5 text-forest-700" /><div><dt className="text-xs font-semibold uppercase tracking-wider text-slate-400">Full name</dt><dd className="mt-1 font-semibold text-slate-800">{user?.name}</dd></div></div><div className="flex items-center gap-4 py-4"><Mail className="size-5 text-forest-700" /><div><dt className="text-xs font-semibold uppercase tracking-wider text-slate-400">Email</dt><dd className="mt-1 font-semibold text-slate-800">{user?.email}</dd></div></div><div className="flex items-center gap-4 py-4"><CalendarDays className="size-5 text-forest-700" /><div><dt className="text-xs font-semibold uppercase tracking-wider text-slate-400">Member since</dt><dd className="mt-1 font-semibold text-slate-800">{user ? formatDate(user.created_at) : '—'}</dd></div></div></dl></Card></div>
+}
