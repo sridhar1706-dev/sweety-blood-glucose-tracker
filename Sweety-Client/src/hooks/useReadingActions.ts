@@ -27,8 +27,13 @@ export function useReadingActions() {
     openEdit: (reading: Reading) => { setEditing(reading); setFormOpen(true) },
     closeForm: () => { setFormOpen(false); setEditing(null) },
     setDeleting,
-    save: (input: ReadingInput) => saveMutation.mutateAsync({ input, reading: editing }),
-    confirmDelete: () => deleting ? deleteMutation.mutateAsync(deleting.id) : Promise.resolve(),
+    save: async (input: ReadingInput) => {
+      try { await saveMutation.mutateAsync({ input, reading: editing }) } catch { /* The mutation displays the API error. */ }
+    },
+    confirmDelete: async () => {
+      if (!deleting) return
+      try { await deleteMutation.mutateAsync(deleting.id) } catch { /* The mutation displays the API error. */ }
+    },
     isSaving: saveMutation.isPending,
     isDeleting: deleteMutation.isPending,
   }
