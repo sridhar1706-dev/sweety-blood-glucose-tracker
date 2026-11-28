@@ -15,6 +15,16 @@ const createConversation = async ({ userId, title, feature }) => {
   return result.rows[0];
 };
 
+const assertConversationOwnership = async ({ userId, conversationId }) => {
+  const result = await pool.query(
+    'SELECT feature FROM ai_conversations WHERE id = $1 AND user_id = $2',
+    [conversationId, userId],
+  );
+
+  if (result.rowCount === 0) throw conversationNotFound();
+  return result.rows[0];
+};
+
 const listConversations = async ({ userId }) => {
   const result = await pool.query(
     `SELECT id, title, feature, created_at, updated_at
@@ -112,6 +122,7 @@ const deleteConversation = async ({ userId, conversationId }) => {
 
 module.exports = {
   addExchange,
+  assertConversationOwnership,
   createConversation,
   deleteConversation,
   getConversation,
