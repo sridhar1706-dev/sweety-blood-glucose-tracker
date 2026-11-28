@@ -15,6 +15,12 @@ The React client includes:
 - Accessible forms, dialogs, controls, and reduced-motion support
 - Automated validation, session, and component tests
 
+## AI backend foundation
+
+The backend now includes a secure, mock-first foundation for future AI health companion features. It provides provider abstraction, deterministic safety precedence, authenticated user-scoped context, optional conversation persistence, AI-only rate limits, durable daily quotas, normalized responses, and a non-calling OpenAI placeholder.
+
+No paid AI service or API key is required. Full AI feature behavior and real external-provider calls are intentionally not implemented. See [AI foundation architecture and safety limitations](Sweety-Server/docs/AI_FOUNDATION.md).
+
 ## Backend status
 
 The backend currently supports:
@@ -264,7 +270,7 @@ npm run db:migrate
 npm test
 ```
 
-The current suite contains 42 passing integration tests. It covers authentication, revocation, authorization, reading rules, user isolation, report boundaries and accuracy, empty reports, health checks, malformed JSON, payload limits, and CORS headers.
+The current backend suite contains 55 passing tests. It covers authentication, revocation, authorization, reading rules, user isolation, reports, API boundaries, AI provider failures and timeouts, AI safety precedence, context and conversation isolation, persistence, and AI usage controls.
 
 Tests use a reduced bcrypt work factor through their test environment setup. Production retains the configured value.
 
@@ -598,10 +604,12 @@ The same variables can be created in a Bruno environment. Use a response script 
 
 ## Future improvements
 
-- React frontend
 - Refresh-token rotation and device/session management
 - Login rate limiting and account lockout policy
 - Email verification and password-reset flow
 - OpenAPI generation and hosted API documentation
 - Structured production logging and metrics
 - Containerized application deployment and CI workflows
+- Clinically reviewed AI safety rules and response templates
+- Shared multi-instance AI rate limiting
+- Reviewed real-provider integration after privacy, security, and vendor assessment
