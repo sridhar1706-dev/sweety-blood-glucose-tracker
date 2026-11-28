@@ -2,12 +2,28 @@ const env = require('../config/env');
 
 // Express recognizes error middleware by its four-argument signature.
 const errorHandler = (error, _req, res, _next) => {
-  const statusCode = error.statusCode || 500;
+  const invalidJson = error.type === 'entity.parse.failed';
+  const payloadTooLarge = error.type === 'entity.too.large';
+  const statusCode =
+    error.statusCode ||
+    (invalidJson ? 400 : undefined) ||
+    (payloadTooLarge ? 413 : undefined) ||
+    500;
   const response = {
     error: {
-      code: error.code || 'INTERNAL_SERVER_ERROR',
+      code: invalidJson
+        ? 'INVALID_JSON'
+        : payloadTooLarge
+          ? 'PAYLOAD_TOO_LARGE'
+          : error.code || 'INTERNAL_SERVER_ERROR',
       message:
-        statusCode === 500 ? 'An unexpected error occurred' : error.message,
+        statusCode === 500
+          ? 'An unexpected error occurred'
+          : invalidJson
+            ? 'Request body contains invalid JSON'
+            : payloadTooLarge
+              ? 'Request body exceeds the allowed size'
+              : error.message,
     },
   };
 
