@@ -8,10 +8,10 @@ import { PublicOnlyRoute } from './routes/PublicOnlyRoute'
 
 const LoginPage = lazy(() => import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })))
 const RegisterPage = lazy(() => import('./pages/RegisterPage').then((module) => ({ default: module.RegisterPage })))
-const PlaceholderPage = lazy(() => import('./pages/PlaceholderPage').then((module) => ({ default: module.PlaceholderPage })))
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage })))
 const ReadingsPage = lazy(() => import('./pages/ReadingsPage').then((module) => ({ default: module.ReadingsPage })))
 const AccountPage = lazy(() => import('./pages/AccountPage').then((module) => ({ default: module.AccountPage })))
+const ReportsPage = lazy(() => import('./pages/ReportsPage').then((module) => ({ default: module.ReportsPage })))
 
 export default function App() {
   return <Suspense fallback={<LoadingScreen />}><Routes>
@@ -19,7 +19,7 @@ export default function App() {
     <Route element={<ProtectedRoute />}><Route element={<AppShell />}>
       <Route index element={<DashboardPage />} />
       <Route path="readings" element={<ReadingsPage />} />
-      <Route path="reports" element={<PlaceholderPage title="Reports" description="Your glucose reports will appear here." />} />
+      <Route path="reports" element={<ReportsPage />} />
       <Route path="account" element={<AccountPage />} />
     </Route></Route>
     <Route path="*" element={<Navigate to="/" replace />} />
