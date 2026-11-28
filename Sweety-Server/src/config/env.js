@@ -28,6 +28,16 @@ const parseBoolean = (name, value) => {
   throw new Error(`${name} must be either true or false`);
 };
 
+const parseInteger = (name, value, minimum, maximum) => {
+  const number = Number(value);
+
+  if (!Number.isInteger(number) || number < minimum || number > maximum) {
+    throw new Error(`${name} must be an integer between ${minimum} and ${maximum}`);
+  }
+
+  return number;
+};
+
 const requireEnvironmentVariable = (name) => {
   const value = process.env[name]?.trim();
 
@@ -46,6 +56,12 @@ const env = Object.freeze({
   ),
   databaseUrl: requireEnvironmentVariable('DATABASE_URL'),
   databaseSsl: parseBoolean('DB_SSL', process.env.DB_SSL || 'false'),
+  bcryptRounds: parseInteger(
+    'BCRYPT_ROUNDS',
+    process.env.BCRYPT_ROUNDS || '12',
+    4,
+    15,
+  ),
 });
 
 module.exports = env;
