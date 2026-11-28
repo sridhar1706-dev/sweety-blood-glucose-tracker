@@ -28,7 +28,7 @@ const capabilities = (_req, res) => {
       simulated: orchestrator.provider.isMock,
       features: AI_FEATURES.map((id) => ({
         id,
-        status: ['health-chat', 'glucose-analyzer'].includes(id)
+        status: ['health-chat', 'glucose-analyzer', 'report-summary'].includes(id)
           ? 'backend-available'
           : 'foundation-only',
       })),

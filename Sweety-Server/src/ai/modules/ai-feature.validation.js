@@ -30,4 +30,20 @@ const analyzerQuerySchema = z.object({
   }
 });
 
-module.exports = { analyzerQuerySchema };
+const reportSummaryQuerySchema = z.object({
+  type: z.enum(['daily', 'month-to-date', 'monthly']),
+  date: isoDate('date'),
+}).strict();
+
+const educationQuestionSchema = z.object({
+  question: z.string()
+    .trim()
+    .min(1, 'question is required')
+    .max(env.ai.maxInputLength, `question cannot exceed ${env.ai.maxInputLength} characters`),
+}).strict();
+
+module.exports = {
+  analyzerQuerySchema,
+  educationQuestionSchema,
+  reportSummaryQuerySchema,
+};

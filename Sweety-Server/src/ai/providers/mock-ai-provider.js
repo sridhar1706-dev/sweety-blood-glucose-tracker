@@ -71,6 +71,21 @@ class MockAiProvider extends AiProvider {
       };
     }
 
+    if (feature === 'report-summary') {
+      const summary = context?.report?.summary;
+      if (!summary || summary.total === 0) {
+        return {
+          content: `Simulated ${context?.reportType || 'glucose'} report summary. No readings were recorded for this report period, so there are no values to interpret. This is not medical advice or a diagnosis.`,
+          model: 'deterministic-mock-report-v1',
+        };
+      }
+
+      return {
+        content: `Simulated ${context.reportType} report summary based only on verified backend totals: ${summary.total} reading${summary.total === 1 ? '' : 's'}, average ${summary.average} mg/dL, lowest ${summary.lowest} mg/dL, and highest ${summary.highest} mg/dL. This factual summary does not diagnose a condition or recommend treatment.`,
+        model: 'deterministic-mock-report-v1',
+      };
+    }
+
     const readingCount = context?.readings?.length || 0;
     const label = featureLabels[feature] || 'AI foundation';
 
