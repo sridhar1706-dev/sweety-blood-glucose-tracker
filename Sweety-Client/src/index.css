@@ -1,23 +1,91 @@
-* {
-  box-sizing: border-box;
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-forest-50: #eff8f3;
+  --color-forest-100: #d9eee2;
+  --color-forest-200: #b6ddc7;
+  --color-forest-300: #86c5a2;
+  --color-forest-400: #50a677;
+  --color-forest-500: #2f885b;
+  --color-forest-600: #226d48;
+  --color-forest-700: #1b583c;
+  --color-forest-800: #174732;
+  --color-forest-900: #133b2b;
+  --color-forest-950: #092219;
+
+  --color-mint-50: #f1fbf5;
+  --color-mint-100: #ddf7e7;
+  --color-mint-200: #bceecf;
+  --color-mint-300: #91dfaf;
+
+  --color-canvas: #f7faf8;
+  --color-surface-muted: #f8faf9;
+
+  --shadow-card: 0 1px 2px rgb(15 42 29 / 0.04), 0 18px 45px rgb(20 74 48 / 0.07);
+  --shadow-button: 0 10px 24px rgb(23 71 50 / 0.18);
 }
 
-:root {
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  color: #17211c;
-  background: #f7faf8;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
 
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
+  html {
+    scroll-behavior: smooth;
+  }
+
+  :root {
+    font-family: var(--font-sans);
+    color: #17211c;
+    background: var(--color-canvas);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  ::selection {
+    color: white;
+    background: var(--color-forest-700);
+  }
 }
 
 #root {
   min-height: 100vh;
+}
+
+.ambient-grid {
+  background-image:
+    linear-gradient(to right, rgb(23 71 50 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(23 71 50 / 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black, transparent 72%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
