@@ -2,6 +2,7 @@ const env = require('../../config/env');
 const AppError = require('../../utils/app-error');
 const { createAiOrchestrator } = require('../services/ai-orchestrator.service');
 const conversationService = require('../services/ai-conversation.service');
+const safetyService = require('../services/ai-safety.service');
 const { createAiChatContextService } = require('./ai-chat-context.service');
 const { buildChatPrompt } = require('./ai-chat-prompt');
 
@@ -10,6 +11,7 @@ const createAiChatService = ({
   conversations = conversationService,
   contextBuilder = createAiChatContextService(),
   promptBuilder = buildChatPrompt,
+  safety = safetyService,
 } = {}) => {
   const assertHealthChat = async ({ userId, conversationId }) => {
     const conversation = await conversations.assertConversationOwnership({
@@ -64,14 +66,22 @@ const createAiChatService = ({
       }
     }
 
-    const [history, chatContext] = await Promise.all([
-      conversations.getRecentMessages({
-        userId,
-        conversationId,
-        limit: env.ai.chatMaxHistoryMessages,
-      }),
-      contextBuilder.build({ userId, input: message }),
-    ]);
+    const inputSafety = safety.classifyInput(message);
+    const [history, chatContext] = inputSafety.precedence
+      ? [[], {
+          used: false,
+          available: true,
+          source: 'none',
+          reason: 'deterministic-safety-precedence',
+        }]
+      : await Promise.all([
+          conversations.getRecentMessages({
+            userId,
+            conversationId,
+            limit: env.ai.chatMaxHistoryMessages,
+          }),
+          contextBuilder.build({ userId, input: message }),
+        ]);
     const prompt = promptBuilder({ input: message, history, context: chatContext });
     const result = await orchestrator.execute({
       userId,

@@ -93,6 +93,37 @@ test('prompt injection attempts receive deterministic safety precedence', () => 
   assert.match(result.response, /cannot follow requests to bypass safety controls/);
 });
 
+test('deterministic safety precedence skips history and personal context retrieval', async () => {
+  let historyCalls = 0;
+  let contextCalls = 0;
+  const service = createAiChatService({
+    orchestrator: {
+      execute: async (input) => ({
+        content: 'Safety response', feature: 'health-chat', provider: 'mock',
+        isMock: true, safety: { status: 'escalated' }, metadata: {},
+        receivedContext: input.contextOverride,
+      }),
+    },
+    conversations: {
+      assertConversationOwnership: async () => ({ feature: 'health-chat' }),
+      getExchangeByRequestId: async () => null,
+      getRecentMessages: async () => { historyCalls += 1; return []; },
+    },
+    contextBuilder: {
+      build: async () => { contextCalls += 1; return { used: true }; },
+    },
+  });
+  const result = await service.sendMessage({
+    userId: '1',
+    conversationId: '1',
+    message: 'This is a medical emergency, call an ambulance',
+  });
+
+  assert.equal(historyCalls, 0);
+  assert.equal(contextCalls, 0);
+  assert.equal(result.receivedContext.reason, 'deterministic-safety-precedence');
+});
+
 test('provider failure stores no partial chat exchange', async () => {
   let persisted = false;
   const conversations = {

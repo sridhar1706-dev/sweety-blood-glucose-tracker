@@ -26,7 +26,10 @@ const capabilities = (_req, res) => {
       enabled: env.ai.enabled,
       provider: orchestrator.provider.id,
       simulated: orchestrator.provider.isMock,
-      features: AI_FEATURES.map((id) => ({ id, status: 'foundation-only' })),
+      features: AI_FEATURES.map((id) => ({
+        id,
+        status: id === 'health-chat' ? 'backend-available' : 'foundation-only',
+      })),
       limits: {
         maxInputLength: env.ai.maxInputLength,
         maxContextRecords: env.ai.maxContextRecords,
