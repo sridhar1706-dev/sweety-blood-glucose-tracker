@@ -129,10 +129,6 @@ const env = Object.freeze({
       1,
       10000,
     ),
-    mockMode: parseBoolean(
-      'AI_MOCK_MODE',
-      process.env.AI_MOCK_MODE || 'true',
-    ),
   }),
 });
 
