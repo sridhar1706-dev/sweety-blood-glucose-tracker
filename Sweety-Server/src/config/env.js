@@ -58,6 +58,14 @@ const parseJwtExpiration = (value) => {
   return value;
 };
 
+const parseAiProvider = (value) => {
+  if (!['mock', 'openai'].includes(value)) {
+    throw new Error('AI_PROVIDER must be either mock or openai');
+  }
+
+  return value;
+};
+
 const jwtSecret = requireEnvironmentVariable('JWT_SECRET');
 
 if (Buffer.byteLength(jwtSecret, 'utf8') < 32) {
@@ -80,6 +88,52 @@ const env = Object.freeze({
   ),
   jwtSecret,
   jwtExpiresIn: parseJwtExpiration(process.env.JWT_EXPIRES_IN || '1h'),
+  ai: Object.freeze({
+    enabled: parseBoolean('AI_ENABLED', process.env.AI_ENABLED || 'true'),
+    provider: parseAiProvider(process.env.AI_PROVIDER || 'mock'),
+    model: process.env.AI_MODEL?.trim() || '',
+    apiKey: process.env.AI_API_KEY?.trim() || '',
+    requestTimeoutMs: parseInteger(
+      'AI_REQUEST_TIMEOUT_MS',
+      process.env.AI_REQUEST_TIMEOUT_MS || '5000',
+      100,
+      120000,
+    ),
+    maxInputLength: parseInteger(
+      'AI_MAX_INPUT_LENGTH',
+      process.env.AI_MAX_INPUT_LENGTH || '2000',
+      100,
+      20000,
+    ),
+    rateLimitWindowMs: parseInteger(
+      'AI_RATE_LIMIT_WINDOW_MS',
+      process.env.AI_RATE_LIMIT_WINDOW_MS || '60000',
+      1000,
+      3600000,
+    ),
+    rateLimitMaxRequests: parseInteger(
+      'AI_RATE_LIMIT_MAX_REQUESTS',
+      process.env.AI_RATE_LIMIT_MAX_REQUESTS || '10',
+      1,
+      1000,
+    ),
+    maxContextRecords: parseInteger(
+      'AI_MAX_CONTEXT_RECORDS',
+      process.env.AI_MAX_CONTEXT_RECORDS || '20',
+      1,
+      100,
+    ),
+    maxDailyRequestsPerUser: parseInteger(
+      'AI_MAX_DAILY_REQUESTS_PER_USER',
+      process.env.AI_MAX_DAILY_REQUESTS_PER_USER || '100',
+      1,
+      10000,
+    ),
+    mockMode: parseBoolean(
+      'AI_MOCK_MODE',
+      process.env.AI_MOCK_MODE || 'true',
+    ),
+  }),
 });
 
 module.exports = env;
