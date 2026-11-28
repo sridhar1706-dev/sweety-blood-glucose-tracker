@@ -147,6 +147,12 @@ const env = Object.freeze({
       1,
       365,
     ),
+    maxAnalysisRangeDays: parseInteger(
+      'AI_MAX_ANALYSIS_RANGE_DAYS',
+      process.env.AI_MAX_ANALYSIS_RANGE_DAYS || '366',
+      1,
+      1095,
+    ),
   }),
 });
 

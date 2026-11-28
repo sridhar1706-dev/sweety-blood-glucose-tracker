@@ -56,6 +56,21 @@ class MockAiProvider extends AiProvider {
       };
     }
 
+    if (feature === 'glucose-analyzer') {
+      const summary = context?.analysis?.summary;
+      if (!summary || summary.count === 0) {
+        return {
+          content: 'Simulated glucose analysis interpretation. There are no recorded readings in this period, so no pattern can be described. This is not medical advice or a diagnosis.',
+          model: 'deterministic-mock-analyzer-v1',
+        };
+      }
+
+      return {
+        content: `Simulated glucose analysis interpretation based only on the verified backend statistics: ${summary.count} reading${summary.count === 1 ? '' : 's'}, average ${summary.average} mg/dL, lowest ${summary.lowest} mg/dL, and highest ${summary.highest} mg/dL. These observations do not establish a cause, diagnosis, or treatment recommendation.`,
+        model: 'deterministic-mock-analyzer-v1',
+      };
+    }
+
     const readingCount = context?.readings?.length || 0;
     const label = featureLabels[feature] || 'AI foundation';
 

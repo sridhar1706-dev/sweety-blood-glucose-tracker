@@ -5,6 +5,7 @@ const validate = require('../../middleware/validate');
 const aiController = require('../controllers/ai.controller');
 const { createAiRateLimiter } = require('../middleware/ai-rate-limit');
 const { createAiChatRouter } = require('../chat/ai-chat.routes');
+const { createAiFeatureRouter } = require('../modules/ai-feature.routes');
 const {
   aiRequestSchema,
   conversationIdSchema,
@@ -18,6 +19,7 @@ router.get('/health', aiController.health);
 router.use(authenticate);
 router.get('/capabilities', aiController.capabilities);
 router.use('/chat', createAiChatRouter({ rateLimit: aiRateLimit }));
+router.use('/', createAiFeatureRouter({ rateLimit: aiRateLimit }));
 router.post(
   '/respond',
   aiRateLimit,

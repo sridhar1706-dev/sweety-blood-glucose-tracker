@@ -28,7 +28,9 @@ const capabilities = (_req, res) => {
       simulated: orchestrator.provider.isMock,
       features: AI_FEATURES.map((id) => ({
         id,
-        status: id === 'health-chat' ? 'backend-available' : 'foundation-only',
+        status: ['health-chat', 'glucose-analyzer'].includes(id)
+          ? 'backend-available'
+          : 'foundation-only',
       })),
       limits: {
         maxInputLength: env.ai.maxInputLength,
