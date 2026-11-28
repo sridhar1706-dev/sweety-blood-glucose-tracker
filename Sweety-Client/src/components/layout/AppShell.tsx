@@ -1,9 +1,13 @@
 import {
   Activity,
   BarChart3,
+  Bot,
+  ChartNoAxesCombined,
+  HeartHandshake,
   LayoutDashboard,
   LogOut,
   Menu,
+  Salad,
   UserRound,
   X,
 } from 'lucide-react'
@@ -17,15 +21,18 @@ const links = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/readings', label: 'Reading history', icon: Activity },
   { to: '/reports', label: 'Reports', icon: BarChart3 },
+  { to: '/ai/chat', label: 'Health chat', icon: Bot, ai: true },
+  { to: '/ai/analyzer', label: 'AI analyzer', icon: ChartNoAxesCombined, ai: true },
+  { to: '/ai/nutrition', label: 'Nutrition guide', icon: Salad, ai: true },
+  { to: '/ai/lifestyle', label: 'Lifestyle coach', icon: HeartHandshake, ai: true },
   { to: '/account', label: 'Account', icon: UserRound },
 ]
 
 function Navigation({ onSelect }: { onSelect?: () => void }) {
   return (
     <nav className="mt-8 space-y-1" aria-label="Primary navigation">
-      {links.map(({ to, label, icon: Icon }) => (
-        <NavLink
-          key={to}
+      {links.map(({ to, label, icon: Icon, ai }, index) => (
+        <div key={to}>{ai && !links[index - 1]?.ai && <p className="mb-2 mt-6 px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">AI companion</p>}<NavLink
           to={to}
           end={to === '/'}
           onClick={onSelect}
@@ -40,7 +47,7 @@ function Navigation({ onSelect }: { onSelect?: () => void }) {
         >
           <Icon aria-hidden="true" className="size-5" />
           {label}
-        </NavLink>
+        </NavLink></div>
       ))}
     </nav>
   )
