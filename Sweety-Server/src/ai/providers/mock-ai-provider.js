@@ -51,7 +51,7 @@ class MockAiProvider extends AiProvider {
       }
 
       return {
-        content: `Simulated health chat response for conversation turn ${turn}. ${contextDescription} This mock output is informational only and is not medical advice, diagnosis, or real clinical analysis.`,
+        content: `Simulated health chat response for conversation turn ${turn}. ${contextDescription} This mock output is informational only and is not medical advice or a diagnosis, and it is not real clinical analysis.`,
         model: 'deterministic-mock-chat-v1',
       };
     }
