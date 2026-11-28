@@ -41,4 +41,31 @@ const getById = async (req, res, next) => {
   }
 };
 
-module.exports = { create, getById, list };
+const update = async (req, res, next) => {
+  try {
+    const reading = await readingService.updateReading({
+      userId: req.auth.user.id,
+      readingId: req.validatedParams.id,
+      ...req.validatedBody,
+    });
+
+    res.status(200).json({ data: { reading } });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const remove = async (req, res, next) => {
+  try {
+    await readingService.deleteReading({
+      userId: req.auth.user.id,
+      readingId: req.validatedParams.id,
+    });
+
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { create, getById, list, remove, update };

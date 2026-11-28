@@ -28,6 +28,8 @@ const createReadingSchema = z
   })
   .strict();
 
+const updateReadingSchema = createReadingSchema;
+
 const listReadingsSchema = z
   .object({
     date: z
@@ -62,4 +64,5 @@ module.exports = {
   listReadingsSchema,
   readingIdSchema,
   TIME_SLOTS,
+  updateReadingSchema,
 };

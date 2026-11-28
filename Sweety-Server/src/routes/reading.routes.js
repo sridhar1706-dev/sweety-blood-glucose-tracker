@@ -7,6 +7,7 @@ const {
   createReadingSchema,
   listReadingsSchema,
   readingIdSchema,
+  updateReadingSchema,
 } = require('../validation/reading.validation');
 
 const router = express.Router();
@@ -22,6 +23,17 @@ router.get(
   '/:id',
   validate(readingIdSchema, 'params'),
   readingController.getById,
+);
+router.put(
+  '/:id',
+  validate(readingIdSchema, 'params'),
+  validate(updateReadingSchema),
+  readingController.update,
+);
+router.delete(
+  '/:id',
+  validate(readingIdSchema, 'params'),
+  readingController.remove,
 );
 
 module.exports = router;
