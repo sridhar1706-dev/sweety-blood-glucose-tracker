@@ -13,5 +13,10 @@ router.get(
   validate(reportDateSchema, 'query'),
   reportController.daily,
 );
+router.get(
+  '/month-to-date',
+  validate(reportDateSchema, 'query'),
+  reportController.monthToDate,
+);
 
 module.exports = router;
